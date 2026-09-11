@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-navy: #0D2B5E;
+  --color-brand-blue: #1565C0;
+  --color-brand-accent: #4FA3F7;
+  --color-brand-soft: #E6F0FB;
+  --color-brand-cream: #F6F8FC;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-cream text-slate-800 antialiased selection:bg-brand-accent selection:text-white;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+
+
+@keyframes loadingCenterIn { from { opacity: 0; transform: translateY(22px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes loadingProgressNew { from { width: 0; } to { width: 100%; } }
+@keyframes orbFloatOne { 50% { transform: translate(22px, 18px) scale(1.08); } }
+@keyframes orbFloatTwo { 50% { transform: translate(-20px, -18px) scale(1.07); } }
+.loading-center { animation: loadingCenterIn 850ms cubic-bezier(.22,1,.36,1) both; }
+.loading-progress { animation: loadingProgressNew 1250ms 150ms cubic-bezier(.22,1,.36,1) both; }
+.loading-orb-one { animation: orbFloatOne 3s ease-in-out infinite; }
+.loading-orb-two { animation: orbFloatTwo 3.4s ease-in-out infinite; }
+.page-transition { min-height: 100%; }
+@media (prefers-reduced-motion: reduce) { .loading-center,.loading-progress,.loading-orb-one,.loading-orb-two { animation: none !important; opacity: 1; transform: none; } }
