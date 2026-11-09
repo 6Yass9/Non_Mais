@@ -1,120 +1,24 @@
-import React from 'react';
-import { useAuth } from '../../contexts/AuthContext';
-import { mockEnrollments, mockCourses } from '../../data/mockData';
-import { ShieldCheck, Award, Lock, PlayCircle, Download, CheckCircle } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import React,{useEffect,useState} from 'react';
+import {useAuth} from '../../contexts/AuthContext';
+import {mockCourses} from '../../data/mockData';
+import {getAVSProfiles,upsertAVSProfile,getConnections,updateConnectionStatus,getReviews} from '../../data/platform';
+import {AVSProfile,AVSConnection,AVSReview} from '../../types';
+import {getEnrollments,getAllCourses} from '../../data/catalog';
+import {ShieldCheck,Award,Lock,PlayCircle,Download,CheckCircle,UserRound,MapPin,HeartHandshake,Star,Save} from 'lucide-react';
+import {Link} from 'react-router-dom';
 
-export default function AVSDashboard() {
-  const { user } = useAuth();
-  
-  if (!user) return null;
-
-  const userEnrollments = mockEnrollments.filter(e => e.userId === user.id);
-  const completedCourses = userEnrollments.filter(e => e.status === 'completed');
-
-  const levels = ['Starter', 'Certified', 'Expert', 'Premium'];
-  const currentLevelIndex = levels.indexOf(user.level || 'Starter');
-
-  return (
-    <div className="max-w-5xl mx-auto">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
-        <div>
-          <h1 className="text-3xl font-bold text-brand-navy mb-2">Espace AVS</h1>
-          <p className="text-slate-600">Gérez votre parcours de professionnalisation.</p>
-        </div>
-        
-        <div className="bg-brand-navy text-white px-6 py-4 rounded-2xl flex items-center gap-4">
-          <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center">
-            <ShieldCheck className="w-6 h-6 text-brand-accent" />
-          </div>
-          <div>
-            <p className="text-sm opacity-80">Votre niveau actuel</p>
-            <p className="text-xl font-bold text-brand-accent">{user.level}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Level progression */}
-      <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm mb-12">
-        <h2 className="text-lg font-bold text-brand-navy mb-6">Progression vers le niveau suivant</h2>
-        <div className="relative">
-          <div className="absolute top-1/2 left-0 w-full h-1 bg-slate-100 -translate-y-1/2 rounded-full"></div>
-          <div 
-            className="absolute top-1/2 left-0 h-1 bg-brand-blue -translate-y-1/2 rounded-full transition-all"
-            style={{ width: `${(currentLevelIndex / (levels.length - 1)) * 100}%` }}
-          ></div>
-          
-          <div className="relative flex justify-between">
-            {levels.map((lvl, idx) => {
-              const isAchieved = idx <= currentLevelIndex;
-              const isCurrent = idx === currentLevelIndex;
-              return (
-                <div key={lvl} className="flex flex-col items-center gap-2">
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center z-10 transition-colors ${
-                    isAchieved ? 'bg-brand-blue text-white ring-4 ring-white' : 'bg-slate-100 text-slate-400 ring-4 ring-white'
-                  }`}>
-                    {isAchieved ? <CheckCircle className="w-5 h-5" /> : <Lock className="w-4 h-4" />}
-                  </div>
-                  <span className={`text-sm font-medium ${isCurrent ? 'text-brand-navy font-bold' : 'text-slate-500'}`}>{lvl}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-        <p className="text-sm text-slate-500 text-center mt-6">
-          Complétez 2 formations de spécialisation pour atteindre le niveau {levels[Math.min(currentLevelIndex + 1, levels.length - 1)]}.
-        </p>
-      </div>
-
-      <div className="grid lg:grid-cols-2 gap-8">
-        <div>
-          <h2 className="text-2xl font-bold text-brand-navy mb-6">Formations recommandées</h2>
-          <div className="space-y-4">
-            {mockCourses.filter(c => c.audience.includes('avs') && !completedCourses.some(e => e.courseId === c.id)).slice(0, 2).map(course => (
-              <div key={course.id} className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex gap-4">
-                <div className="w-24 h-24 rounded-xl overflow-hidden flex-shrink-0 bg-slate-100">
-                  <img src={course.thumbnail} alt="" className="w-full h-full object-cover" />
-                </div>
-                <div className="flex-1">
-                  <div className="text-xs font-bold text-brand-accent mb-1">{course.level}</div>
-                  <h3 className="font-bold text-slate-800 mb-2 line-clamp-1">{course.title}</h3>
-                  <Link to={`/dashboard/avs/course/${course.id}`} className="text-sm text-brand-blue font-medium flex items-center gap-1 hover:underline">
-                    <PlayCircle className="w-4 h-4" /> Commencer
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <h2 className="text-2xl font-bold text-brand-navy mb-6">Mes Certificats</h2>
-          <div className="space-y-4">
-            {completedCourses.map(enrollment => {
-              const course = mockCourses.find(c => c.id === enrollment.courseId);
-              if (!course) return null;
-              return (
-                <div key={enrollment.id} className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-green-50 text-green-600 rounded-xl flex items-center justify-center">
-                      <Award className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <h4 className="font-bold text-slate-800">{course.title}</h4>
-                      <p className="text-xs text-slate-500">Obtenu le 12/05/2026</p>
-                    </div>
-                  </div>
-                  <button className="p-2 text-slate-400 hover:text-brand-blue bg-slate-50 hover:bg-blue-50 rounded-lg transition-colors" title="Télécharger">
-                    <Download className="w-5 h-5" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+export default function AVSDashboard(){
+ const {user}=useAuth(); const [profile,setProfile]=useState<AVSProfile|null>(null); const [trainingCourses,setTrainingCourses]=useState<any[]>([]); const [userEnrollments,setUserEnrollments]=useState<any[]>([]); const [connections,setConnections]=useState<AVSConnection[]>([]); const [reviews,setReviews]=useState<AVSReview[]>([]); const [saving,setSaving]=useState(false);
+ useEffect(()=>{if(!user)return;getAVSProfiles().then(async ps=>{const found=ps.find(p=>p.userId===user.id);if(found){setProfile(found)}else{setProfile({id:crypto.randomUUID(),userId:user.id,displayName:user.name,bio:'',zone:user.zone||'',specializations:[],experienceYears:0,ageGroups:[],languages:['Français','Arabe'],availability:'',certifications:[],verified:false})}});getConnections(user.id,'avs').then(setConnections);getEnrollments(user.id).then(setUserEnrollments);getAllCourses().then(setTrainingCourses)},[user]);
+ useEffect(()=>{if(profile)getReviews(profile.userId).then(setReviews)},[profile]);
+ if(!user)return null;
+ const completedCourses=userEnrollments.filter(e=>e.status==='completed'),levels=['Starter','Certified','Expert','Premium'],currentLevelIndex=levels.indexOf(user.level||'Starter');
+ const save=async()=>{if(!profile)return;setSaving(true);try{await upsertAVSProfile(profile);alert('Profil AVS enregistré.')}catch(e:any){alert(e?.message||'Impossible d’enregistrer.')}finally{setSaving(false)}};
+ const avg=reviews.length?(reviews.reduce((a,r)=>a+r.stars,0)/reviews.length).toFixed(1):'—';
+ return <div className="mx-auto max-w-6xl space-y-10"><div className="flex flex-col justify-between gap-6 md:flex-row md:items-center"><div><p className="font-bold uppercase tracking-widest text-brand-blue">Espace AVS</p><h1 className="mt-2 text-3xl font-black text-brand-navy">Bonjour, {user.name}</h1><p className="mt-2 text-slate-600">Développez votre profil professionnel et consultez vos mises en relation.</p></div><div className="flex items-center gap-4 rounded-2xl bg-brand-navy px-6 py-4 text-white"><div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10"><ShieldCheck className="text-brand-accent"/></div><div><p className="text-sm opacity-70">Niveau actuel</p><p className="text-xl font-bold text-brand-accent">{user.level}</p></div></div></div>
+ <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black text-brand-navy">Profil professionnel</h2><p className="text-sm text-slate-500">Ces informations servent au matching avec les familles.</p></div>{profile&&<div className="flex items-center gap-1 text-amber-500"><Star className="h-5 w-5 fill-current"/><b className="text-slate-700">{avg}</b><span className="text-xs text-slate-400">({reviews.length} avis)</span></div>}</div>{profile?<div className="mt-5 grid gap-4 md:grid-cols-2"><input value={profile.displayName||user.name} onChange={e=>setProfile({...profile,displayName:e.target.value})} placeholder="Nom affiché" className="rounded-xl border border-slate-200 px-4 py-3"/><input value={profile.zone} onChange={e=>setProfile({...profile,zone:e.target.value})} placeholder="Zone géographique" className="rounded-xl border border-slate-200 px-4 py-3"/><input type="number" min="0" value={profile.experienceYears} onChange={e=>setProfile({...profile,experienceYears:Number(e.target.value)})} placeholder="Années d’expérience" className="rounded-xl border border-slate-200 px-4 py-3"/><input value={profile.specializations.join(', ')} onChange={e=>setProfile({...profile,specializations:e.target.value.split(',').map(x=>x.trim()).filter(Boolean)})} placeholder="Spécialisations, séparées par des virgules" className="rounded-xl border border-slate-200 px-4 py-3 md:col-span-2"/><input value={profile.languages.join(', ')} onChange={e=>setProfile({...profile,languages:e.target.value.split(',').map(x=>x.trim()).filter(Boolean)})} placeholder="Langues" className="rounded-xl border border-slate-200 px-4 py-3"/><input value={profile.availability} onChange={e=>setProfile({...profile,availability:e.target.value})} placeholder="Disponibilités" className="rounded-xl border border-slate-200 px-4 py-3"/><textarea rows={3} value={profile.bio} onChange={e=>setProfile({...profile,bio:e.target.value})} placeholder="Présentation professionnelle" className="rounded-xl border border-slate-200 px-4 py-3 md:col-span-2"/><button disabled={saving} onClick={save} className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-navy px-5 py-3 font-bold text-white md:col-span-2"><Save className="h-4 w-4"/>{saving?'Enregistrement…':'Enregistrer le profil'}</button></div>:<div className="mt-5 rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">Votre profil professionnel doit être complété et vérifié par l’équipe avant d’apparaître dans les recommandations.</div>}</section>
+ <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"><h2 className="text-xl font-black text-brand-navy">Mises en relation</h2><p className="mt-1 text-sm text-slate-500">Les demandes restent à votre main avant de devenir une relation active.</p><div className="mt-5 space-y-3">{connections.length===0?<p className="text-sm text-slate-500">Aucune demande pour le moment.</p>:connections.map(c=><div key={c.id} className="flex flex-col gap-3 rounded-2xl border border-slate-100 p-4 md:flex-row md:items-center md:justify-between"><div><p className="font-bold text-brand-navy">Famille · enfant {c.childName||c.childId}</p><p className="text-sm text-slate-500">Statut : {c.status}</p></div>{c.status==='requested'&&<div className="flex gap-2"><button onClick={async()=>{await updateConnectionStatus(c.id,'accepted');setConnections(await getConnections(user.id,'avs'))}} className="rounded-xl bg-brand-navy px-4 py-2 text-sm font-bold text-white">Accepter</button><button onClick={async()=>{await updateConnectionStatus(c.id,'rejected');setConnections(await getConnections(user.id,'avs'))}} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold">Refuser</button></div>}{c.status==='accepted'&&<button onClick={async()=>{await updateConnectionStatus(c.id,'active');setConnections(await getConnections(user.id,'avs'))}} className="rounded-xl bg-brand-blue px-4 py-2 text-sm font-bold text-white">Démarrer l’accompagnement</button>}</div>)}</div></section>
+ <div className="rounded-2xl border border-brand-blue/10 bg-white p-6 shadow-sm"><h2 className="mb-6 text-lg font-bold text-brand-navy">Progression vers le niveau suivant</h2><div className="relative"><div className="absolute left-0 top-1/2 h-1 w-full -translate-y-1/2 rounded-full bg-slate-100"/><div className="absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-brand-blue" style={{width:`${(currentLevelIndex/(levels.length-1))*100}%`}}/><div className="relative flex justify-between">{levels.map((lvl,i)=><div key={lvl} className="flex flex-col items-center gap-2"><div className={`z-10 flex h-10 w-10 items-center justify-center rounded-full ring-4 ring-white ${i<=currentLevelIndex?'bg-brand-blue text-white':'bg-slate-100 text-slate-400'}`}>{i<=currentLevelIndex?<CheckCircle className="h-5 w-5"/>:<Lock className="h-4 w-4"/>}</div><span className="text-sm">{lvl}</span></div>)}</div></div></div>
+ <div className="grid gap-8 lg:grid-cols-2"><div><h2 className="mb-6 text-2xl font-bold text-brand-navy">Formations recommandées</h2><div className="space-y-4">{trainingCourses.filter(c=>c.audience.includes('avs')&&!completedCourses.some(e=>e.courseId===c.id)).slice(0,2).map(course=><div key={course.id} className="flex gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm"><div className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl bg-slate-100"><img src={course.thumbnail} alt="" className="h-full w-full object-cover"/></div><div><div className="mb-1 text-xs font-bold text-brand-blue">{course.level}</div><h3 className="mb-2 font-bold text-slate-800">{course.title}</h3><Link to={`/dashboard/avs/course/${course.id}`} className="flex items-center gap-1 text-sm font-medium text-brand-blue"><PlayCircle className="h-4 w-4"/>Commencer</Link></div></div>)}</div></div><div><h2 className="mb-6 text-2xl font-bold text-brand-navy">Mes certificats</h2>{completedCourses.map(e=>{const c=trainingCourses.find(x=>x.id===e.courseId);return c?<div key={e.id} className="mb-3 flex items-center justify-between rounded-2xl border border-slate-100 bg-white p-5"><div className="flex items-center gap-4"><Award className="text-green-600"/><div><b>{c.title}</b><p className="text-xs text-slate-500">Certificat obtenu</p></div></div><Download className="text-slate-400"/></div>:null})}</div></div>
+ </div>
 }
-
-// CheckCircle is missing from import, adding it in the code above implicitly if possible, actually wait, I need to add it to lucide-react imports.

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../components/Logo';
 import { CalendarDays, Users, GraduationCap, ShieldCheck, HeartHandshake, Search, ArrowRight, Star, ChevronDown, CheckCircle, Building2, Sparkles, Instagram, Facebook, Music2, MessageCircle, Phone, ExternalLink, PlayCircle } from 'lucide-react';
@@ -8,7 +8,7 @@ import { motion } from 'motion/react';
 export default function LandingPage() {
   const [howStep, setHowStep] = useState(0);
   const [contactOpen, setContactOpen] = useState(false);
-  const gallery = useMemo(() => getGallery(), []);
+  const [gallery,setGallery] = useState<any[]>([]); useEffect(()=>{getGallery().then(setGallery)},[]);
   const social = {
     instagram: import.meta.env.VITE_INSTAGRAM_URL || '#',
     facebook: import.meta.env.VITE_FACEBOOK_URL || '#',
@@ -119,9 +119,9 @@ export default function LandingPage() {
         <h2 className="text-3xl font-bold text-brand-navy text-center mb-16">Nos Services</h2>
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
           {[
-            { icon: Search, title: "Trouver une AVS", desc: "Mise en relation avec des profils qualifiés et vérifiés." },
+            { icon: Search, title: "Trouver un AVS", desc: "Recommandations intelligentes selon les besoins de votre enfant, la zone et la spécialité." },
             { icon: GraduationCap, title: "Devenir AVS", desc: "Parcours de formation complet et certifiant." },
-            { icon: Users, title: "Accompagnement PMR", desc: "Soutien spécifique pour la mobilité réduite." },
+            { icon: MessageCircle, title: "Communauté", desc: "Un forum parent pour partager les expériences et les ressources éducatives." },
             { icon: ShieldCheck, title: "Écoles & institutions", desc: "Partenariats pour une inclusion réussie." }
           ].map((service, i) => (
             <motion.div key={i} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i*.07 }} className="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
@@ -209,8 +209,8 @@ export default function LandingPage() {
         <h2 className="text-3xl font-bold text-brand-navy text-center mb-12">Questions fréquentes</h2>
         <div className="space-y-4">
           {[
-            { q: "Comment sont sélectionnés les profils des AVS ?", a: "Nous effectuons des entretiens approfondis et vérifions systématiquement les références et le casier judiciaire." },
-            { q: "Proposez-vous un suivi une fois l'AVS placée ?", a: "Oui, un coordinateur reste en contact régulier avec la famille, l'AVS et l'école pour s'assurer que tout se passe bien." },
+            { q: "Comment fonctionne la mise en relation ?", a: "Le parent renseigne les besoins de son enfant. Non, Mais compare les spécialisations, la zone géographique, la distance, les langues et l’expérience des profils vérifiés. Le parent choisit ensuite un profil et envoie une demande." },
+            { q: "Quand puis-je laisser un avis sur un AVS ?", a: "Après 7 jours d’accompagnement actif, le parent peut laisser une note de 1 à 5 étoiles et un commentaire. L’avis est rattaché à la relation afin de préserver son caractère vérifié." },
             { q: "Les formations sont-elles reconnues ?", a: "Nos certificats attestent des compétences acquises sur la plateforme et sont valorisés par notre réseau d'établissements partenaires." },
             { q: "Quels sont les tarifs de la plateforme ?", a: "L'inscription initiale est gratuite. L'accès aux modules de formation avancés et au service de mise en relation premium fait l'objet d'abonnements spécifiques." }
           ].map((faq, i) => (

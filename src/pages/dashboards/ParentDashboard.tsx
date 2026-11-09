@@ -1,16 +1,14 @@
-import React from 'react';
+import React,{useEffect,useState} from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { mockEnrollments } from '../../data/mockData';
-import { getAllCourses } from '../../data/catalog';
-import { PlayCircle, CheckCircle, Award } from 'lucide-react';
+import { getAllCourses,getEnrollments } from '../../data/catalog';
+import { PlayCircle, CheckCircle, Award, HeartHandshake, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export default function ParentDashboard() {
-  const { user } = useAuth();
-  
+  const { user } = useAuth(); const [courses,setCourses]=useState<any[]>([]); const [userEnrollments,setUserEnrollments]=useState<any[]>([]);
+  useEffect(()=>{if(user)Promise.all([getAllCourses(),getEnrollments(user.id)]).then(([cs,es])=>{setCourses(cs);setUserEnrollments(es)})},[user]);
   if (!user) return null;
 
-  const userEnrollments = mockEnrollments.filter(e => e.userId === user.id);
   const inProgress = userEnrollments.filter(e => e.status === 'in-progress');
   const completed = userEnrollments.filter(e => e.status === 'completed');
 
@@ -25,6 +23,21 @@ export default function ParentDashboard() {
         <div className="grid gap-4 md:grid-cols-2">
           {(user.children || [{id:'demo-child',firstName:'Youssef',lastName:'B.',birthDate:'',school:'Établissement scolaire',grade:'',supportNeeds:'À compléter'}]).map(child => <div key={child.id} className="rounded-2xl border border-slate-100 bg-brand-cream p-5"><p className="text-lg font-bold text-brand-navy">{child.firstName} {child.lastName}</p><p className="mt-1 text-sm text-slate-500">{child.school || 'Établissement non renseigné'} {child.grade ? `· ${child.grade}` : ''}</p><p className="mt-3 text-sm text-slate-600">{child.supportNeeds || 'Aucun besoin renseigné pour le moment.'}</p></div>)}
         </div>
+      </div>
+
+      <div className="mb-12 grid gap-5 md:grid-cols-2">
+        <Link to="/dashboard/parent/matching" className="group rounded-3xl bg-brand-navy p-6 text-white shadow-sm transition hover:-translate-y-1 hover:bg-brand-blue">
+          <HeartHandshake className="mb-4 h-8 w-8 text-brand-accent"/>
+          <h2 className="text-xl font-black">Trouver un AVS</h2>
+          <p className="mt-2 text-sm text-slate-300">Recevez des recommandations adaptées aux besoins de chaque enfant.</p>
+          <span className="mt-4 inline-block font-bold text-brand-accent">Voir mes recommandations →</span>
+        </Link>
+        <Link to="/dashboard/parent/community" className="group rounded-3xl border border-brand-blue/10 bg-white p-6 shadow-sm transition hover:-translate-y-1">
+          <MessageCircle className="mb-4 h-8 w-8 text-brand-blue"/>
+          <h2 className="text-xl font-black text-brand-navy">Communauté</h2>
+          <p className="mt-2 text-sm text-slate-500">Échangez avec d’autres parents et découvrez les ressources de l’équipe.</p>
+          <span className="mt-4 inline-block font-bold text-brand-blue">Accéder au forum →</span>
+        </Link>
       </div>
 
       {/* Stats */}
@@ -66,7 +79,7 @@ export default function ParentDashboard() {
           </div>
         ) : (
           inProgress.map(enrollment => {
-            const course = getAllCourses().find(c => c.id === enrollment.courseId);
+            const course = courses.find(c => c.id === enrollment.courseId);
             if (!course) return null;
             return (
               <div key={enrollment.id} className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex flex-col md:flex-row items-center gap-6">
@@ -103,7 +116,7 @@ export default function ParentDashboard() {
           <div className="text-slate-500 italic col-span-2">Aucune formation terminée pour le moment.</div>
         ) : (
           completed.map(enrollment => {
-            const course = getAllCourses().find(c => c.id === enrollment.courseId);
+            const course = courses.find(c => c.id === enrollment.courseId);
             if (!course) return null;
             return (
               <div key={enrollment.id} className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex gap-4">

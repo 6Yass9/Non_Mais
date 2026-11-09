@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { getAllCourses } from '../../data/catalog';
 import { Search, Clock, BookOpen, ShieldCheck } from 'lucide-react';
@@ -6,8 +6,9 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 
 export default function CourseCatalog() {
-  const { user } = useAuth(); const [searchTerm,setSearchTerm]=useState('');
-  const available = useMemo(()=>getAllCourses().filter(c=>c.audience.includes(user?.role || 'parent')),[]);
+  const { user } = useAuth(); const [searchTerm,setSearchTerm]=useState(''); const [courses,setCourses]=useState<any[]>([]);
+  useEffect(()=>{getAllCourses().then(setCourses)},[]);
+  const available = useMemo(()=>courses.filter(c=>c.audience.includes(user?.role || 'parent')),[courses,user?.role]);
   const filtered = available.filter(c=>`${c.title} ${c.theme} ${c.description}`.toLowerCase().includes(searchTerm.toLowerCase()));
   if (!user) return null;
   return <div className="mx-auto max-w-6xl"><div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"><div><p className="font-bold uppercase tracking-widest text-brand-blue">Formation</p><h1 className="mt-2 text-3xl font-black text-brand-navy">Catalogue de formations</h1><p className="mt-2 text-slate-600">Des parcours adaptés à votre rôle et à vos besoins.</p></div><div className="relative w-full md:w-80"><input value={searchTerm} onChange={e=>setSearchTerm(e.target.value)} placeholder="Rechercher..." className="w-full rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-4 outline-none focus:border-brand-blue"/><Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"/></div></div><div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{filtered.map((course,i)=><motion.div key={course.id} initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{delay:i*.05}}><Link to={`/dashboard/${user.role}/course/${course.id}`} className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl"><div className="relative aspect-video overflow-hidden bg-slate-100"><img src={course.thumbnail} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-105"/>{user.role==='avs'&&<span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-brand-navy/90 px-3 py-1 text-xs font-bold text-white"><ShieldCheck className="h-3 w-3"/>{course.level}</span>}</div><div className="flex flex-1 flex-col p-6"><p className="text-xs font-bold uppercase tracking-wider text-brand-blue">{course.theme}</p><h3 className="mt-2 text-xl font-bold text-brand-navy">{course.title}</h3><p className="mt-2 line-clamp-3 flex-1 text-sm text-slate-600">{course.description}</p><div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-sm text-slate-500"><span className="flex items-center gap-1"><Clock className="h-4 w-4"/>{course.duration}</span><span className="flex items-center gap-1"><BookOpen className="h-4 w-4"/>{course.modules.length} modules</span></div></div></Link></motion.div>)}</div>{filtered.length===0&&<div className="rounded-2xl bg-white p-16 text-center text-slate-500">Aucune formation trouvée.</div>}</div>;
