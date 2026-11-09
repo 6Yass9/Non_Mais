@@ -238,3 +238,33 @@ Vercel can still be used for frontend previews while the final backend remains s
 
 Push the project to GitHub and connect the repository to Vercel for preview deployments. Add the same `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` environment variables in Vercel when you want the deployed frontend to use Supabase.
 
+
+
+## V6 — Split entry and separated platform experiences
+
+The application now opens on a platform chooser (`/`) with two destinations:
+- `/non-mais`: the Non, Mais public showcase and inclusion-school experience.
+- `/pro`: the Non, Mais Pro public showcase and training/coaching catalogue.
+
+Each side has its own sign-in and sign-up entry point (`/login?platform=non-mais` or `/login?platform=pro`). The selected platform is retained through authentication. Parent and AVS accounts can access both experiences; Pro-only participant accounts are routed to Non, Mais Pro. Admin accounts always use the shared administration dashboard at `/dashboard/admin`.
+
+The existing long-form Non, Mais landing page has been preserved at `/non-mais`. The existing Non, Mais Pro landing/catalogue remains at `/pro`. A short loading transition is shown when navigating between destinations. Role guards protect the parent, AVS and admin dashboard routes.
+
+**Supabase is not required for this UI work.** The current build continues to use the existing demo/local data behavior until the development Supabase project is configured. The admin directory currently displays demo data, including a clearly-labelled demo trainer; it is not yet a live cross-user directory.
+
+
+## V7 — Formateurs Non, Mais Pro
+
+- Les formateurs disposent d'un type de compte dédié et d'un tableau de bord distinct.
+- L'inscription formateur collecte spécialité, expérience, qualifications et biographie.
+- Les nouveaux profils sont en attente de validation.
+- L'administration peut attribuer les formations aux formateurs vérifiés depuis le catalogue.
+- Le formateur ne voit que les formations qui lui sont attribuées.
+- Sans Supabase, le mode démonstration utilise le stockage local du navigateur ; les données ne sont pas partagées entre appareils.
+
+### Migration Supabase supplémentaire
+
+Après les migrations 0001 et 0002, exécuter `supabase/migrations/0003_trainer_accounts.sql`.
+Les inscriptions formateurs utilisent la table `trainer_profiles` et les affectations utilisent `trainer_course_assignments`.
+
+Detailed trainer permissions and workflow: `docs/TRAINER_WORKFLOW_V7.md`.

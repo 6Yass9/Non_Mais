@@ -1,10 +1,11 @@
 import { Course, User, Enrollment } from '../types';
 
 export const mockUsers: User[] = [
-  { id: 'u1', name: 'Amina B.', role: 'parent' },
+  { id: 'u1', name: 'Amina B.', role: 'parent', children: [{ id: 'child-demo-1', firstName: 'Youssef', lastName: 'B.', birthDate: '2018-04-12', school: 'École Démo', grade: 'CP', supportNeeds: 'Accompagnement TSA', needTypes: ['TSA / Autisme'], supportLevel: 'Modéré', languages: ['Français', 'Arabe'], maxDistanceKm: 15, zone: 'Tunis Centre' }] },
     { id: 'u3', name: 'Sami K.', role: 'avs', level: 'Certified' },
   { id: 'u4', name: 'Admin', role: 'admin' },
   { id: 'u5', name: 'Participant Pro', role: 'user' },
+  { id: 'trainer-demo-1', name: 'Formateur Démo', role: 'trainer', email: 'formateur@demo.local', trainerProfile: { id: 'trainer-profile-demo-1', userId: 'trainer-demo-1', specialty: 'Coaching & communication', bio: 'Formateur de démonstration Non, Mais Pro.', experienceYears: 5, qualifications: ['Coaching professionnel'], status: 'verified' } },
 ];
 
 export const mockCourses: Course[] = [
@@ -143,4 +144,9 @@ export const mockEnrollments: Enrollment[] = [
   { id: 'e2', userId: 'u1', courseId: 'c2', status: 'in-progress', progress: 45, certificateIssued: false },
   { id: 'e4', userId: 'u3', courseId: 'c4', status: 'completed', progress: 100, certificateIssued: true },
   { id: 'e5', userId: 'u3', courseId: 'c5', status: 'in-progress', progress: 10, certificateIssued: false },
+];
+
+// Démonstration uniquement : les vrais profils formateurs seront gérés après validation du workflow métier.
+export const mockTrainers = [
+  { id: 'trainer-demo-1', name: 'Formateur Démo', specialty: 'Coaching & communication', status: 'Compte de démonstration' }
 ];

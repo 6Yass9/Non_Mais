@@ -1,4 +1,4 @@
-export type Role = 'parent' | 'avs' | 'user' | 'admin';
+export type Role = 'parent' | 'avs' | 'user' | 'trainer' | 'admin';
 export type DeliveryMode = 'online' | 'video' | 'in-person';
 
 export type ChildNeed =
@@ -66,6 +66,17 @@ export interface User {
   latitude?: number;
   longitude?: number;
   avsProfile?: AVSProfile;
+  trainerProfile?: TrainerProfile;
+}
+
+export interface TrainerProfile {
+  id: string;
+  userId: string;
+  specialty: string;
+  bio: string;
+  experienceYears: number;
+  qualifications: string[];
+  status: 'pending' | 'verified' | 'suspended';
 }
 
 export interface Course {
@@ -87,6 +98,7 @@ export interface Course {
   inPersonAddress?: string;
   zoomLink?: string;
   sessions?: TrainingSession[];
+  trainerIds?: string[];
 }
 
 export interface CourseModule {

@@ -4,8 +4,11 @@ import { Logo } from '../components/Logo';
 import { CalendarDays, Users, GraduationCap, ShieldCheck, HeartHandshake, Search, ArrowRight, Star, ChevronDown, CheckCircle, Building2, Sparkles, Instagram, Facebook, Music2, MessageCircle, Phone, ExternalLink, PlayCircle } from 'lucide-react';
 import { getGallery } from '../data/gallery';
 import { motion } from 'motion/react';
+import { useAuth } from '../contexts/AuthContext';
 
 export default function LandingPage() {
+  const { user } = useAuth();
+  const platformEntry = user?.role === 'admin' ? '/dashboard/admin' : user?.role === 'avs' ? '/dashboard/avs' : user?.role === 'parent' ? '/dashboard/parent' : '/login?platform=non-mais';
   const [howStep, setHowStep] = useState(0);
   const [contactOpen, setContactOpen] = useState(false);
   const [gallery,setGallery] = useState<any[]>([]); useEffect(()=>{getGallery().then(setGallery)},[]);
@@ -38,12 +41,10 @@ export default function LandingPage() {
             <Link to="/pro" className="font-semibold text-brand-blue hover:text-brand-navy transition-colors">Non, Mais Pro</Link>
           </nav>
 
-          <Link 
-            to="/login"
-            className="bg-brand-navy text-white px-6 py-2.5 rounded-full font-medium hover:bg-brand-blue transition-colors"
-          >
-            Connexion
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link to="/" className="hidden rounded-full border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:border-brand-blue md:inline-flex">Changer d’espace</Link>
+            <Link to={platformEntry} className="bg-brand-navy text-white px-6 py-2.5 rounded-full font-medium hover:bg-brand-blue transition-colors">{user ? 'Accéder à la plateforme' : 'Connexion'}</Link>
+          </div>
         </div>
       </header>
 
@@ -57,10 +58,10 @@ export default function LandingPage() {
             La première plateforme tunisienne dédiée à l'inclusion scolaire. Trouvez la bonne AVS, formez-vous et aidez votre enfant à s'épanouir.
           </p>
           <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-4">
-            <Link to="/login" className="w-full sm:w-auto bg-brand-accent text-brand-navy px-8 py-4 rounded-full font-bold text-lg hover:bg-blue-500 transition-colors shadow-lg shadow-brand-accent/20 flex items-center justify-center gap-2">
+            <Link to="/login?platform=non-mais" className="w-full sm:w-auto bg-brand-accent text-brand-navy px-8 py-4 rounded-full font-bold text-lg hover:bg-blue-500 transition-colors shadow-lg shadow-brand-accent/20 flex items-center justify-center gap-2">
               Je suis parent <ArrowRight className="w-5 h-5" />
             </Link>
-            <Link to="/login" className="w-full sm:w-auto bg-white text-brand-navy border-2 border-brand-navy px-8 py-4 rounded-full font-bold text-lg hover:bg-slate-50 transition-colors flex items-center justify-center gap-2">
+            <Link to="/login?platform=non-mais" className="w-full sm:w-auto bg-white text-brand-navy border-2 border-brand-navy px-8 py-4 rounded-full font-bold text-lg hover:bg-slate-50 transition-colors flex items-center justify-center gap-2">
               Je suis AVS <ArrowRight className="w-5 h-5" />
             </Link>
             <Link to="/demo" className="w-full sm:w-auto bg-brand-navy text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-brand-blue transition-colors flex items-center justify-center gap-2">
@@ -232,7 +233,7 @@ export default function LandingPage() {
       {/* CTA Final */}
       <section className="bg-brand-blue py-24 text-center px-4">
         <h2 className="text-4xl font-bold text-white mb-8">Prêt à commencer ?</h2>
-        <Link to="/login" className="inline-block bg-brand-accent text-brand-navy px-10 py-4 rounded-full font-bold text-xl hover:bg-blue-500 transition-colors shadow-lg">
+        <Link to="/login?platform=non-mais" className="inline-block bg-brand-accent text-brand-navy px-10 py-4 rounded-full font-bold text-xl hover:bg-blue-500 transition-colors shadow-lg">
           Créer mon compte
         </Link>
       </section>
