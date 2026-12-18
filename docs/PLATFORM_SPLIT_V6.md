@@ -1,5 +1,8 @@
 # Non, Mais V6 — Platform split
 
+> Historical V6 note: demo/local data paths described below have been superseded by the production-hardening pass. Authentication and core data mutations now require Supabase. See `PRODUCTION_READINESS.md`.
+
+
 ## Routes
 - `/` — initial split-screen gateway.
 - `/non-mais` — existing Non, Mais public showcase.

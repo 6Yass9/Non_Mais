@@ -6,9 +6,10 @@ import { Logo } from '../Logo';
 import { LogOut, Home, BookOpen, Award, BarChart, Sparkles, HeartHandshake, MessageCircle, Bell, X, GraduationCap } from 'lucide-react';
 
 export default function DashboardLayout() {
-  const { user, logout } = useAuth(); const navigate = useNavigate(); const location=useLocation();
+  const { user, logout, loading } = useAuth(); const navigate = useNavigate(); const location=useLocation();
   const [notifications,setNotifications]=useState<NotificationItem[]>([]); const [open,setOpen]=useState(false);
-  useEffect(()=>{if(user)getNotifications(user.id).then(setNotifications)},[user]);
+  useEffect(()=>{if(user)getNotifications(user.id).then(setNotifications).catch(()=>setNotifications([]))},[user]);
+  if (loading) return <div className="grid min-h-screen place-items-center text-slate-500">Chargement de votre session…</div>;
   if (!user) return <Navigate to={location.pathname.includes('/trainer')?'/login?platform=pro':'/login'} replace />;
   const base = `/dashboard/${user.role}`;
   const getNavItems = () => {

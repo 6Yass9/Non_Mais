@@ -1,5 +1,8 @@
 # Non, Mais — self-hosted Supabase deployment plan
 
+> Historical architecture note: legacy localStorage paths mentioned in this document were removed from core data services in the current hardening pass. See migrations 0004–0005 and `PRODUCTION_READINESS.md`.
+
+
 ## Target
 
 Keep the React/Vite frontend deployable on Vercel for previews while the production data/auth stack runs on the physical Non, Mais server.

@@ -12,6 +12,9 @@ Run, in order:
 
 1. `supabase/migrations/0001_non_mais_platform.sql`
 2. `supabase/migrations/0002_backend_completion.sql`
+3. `supabase/migrations/0003_trainer_accounts.sql`
+4. `supabase/migrations/0004_production_hardening.sql`
+5. `supabase/migrations/0005_trainer_attendance.sql`
 
 The second migration creates the course/session/reservation/enrollment/media/availability/notification tables, RLS policies, Storage buckets, matching settings and catalogue seed.
 
@@ -36,7 +39,7 @@ Create:
 
 The AVS profile starts unverified. An Admin must verify the AVS before the profile appears in matching recommendations.
 
-For a development Admin account, use the existing demo Admin until the production Admin provisioning flow is completed.
+Create the first Admin through the Supabase SQL Editor using the protected bootstrap statement in `PRODUCTION_READINESS.md`. Public signup cannot create an Admin role.
 
 ## Step 5 — Test the Parent ↔ AVS workflow
 
@@ -89,3 +92,6 @@ Before launch:
 - configure backups
 - deploy self-hosted Supabase to the physical server
 - configure Nginx/HTTPS/domain
+
+
+The application no longer trusts browser localStorage for user identity or core records. If Supabase is not configured, authentication and data mutations fail closed. Signup triggers create parent child rows and pending AVS/trainer profiles even when email confirmation is enabled.

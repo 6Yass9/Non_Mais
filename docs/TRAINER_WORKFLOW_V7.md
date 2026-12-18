@@ -1,5 +1,8 @@
 # Non, Mais Pro — Trainer workflow (V7)
 
+> Historical V7 note: the browser-local demo behavior described below has been superseded. Current trainer profiles, assignments and attendance require Supabase; see migrations 0003–0005 and `PRODUCTION_READINESS.md`.
+
+
 ## Account lifecycle
 
 1. A trainer chooses **Je suis formateur** from the Non, Mais Pro sign-up screen.

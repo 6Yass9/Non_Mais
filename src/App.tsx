@@ -22,7 +22,8 @@ import { PageTransition } from './components/PageTransition';
 import { useAuth } from './contexts/AuthContext';
 
 function RoleGuard({ allow, children }: { allow: Array<'parent'|'avs'|'user'|'trainer'|'admin'>; children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  if (loading) return <div className="min-h-[40vh] grid place-items-center text-slate-500">Chargement de votre session…</div>;
   if (!user) return <Navigate to="/login?platform=non-mais" replace />;
   if (!allow.includes(user.role)) return <Navigate to={user.role === 'user' ? '/pro' : user.role === 'admin' ? '/dashboard/admin' : `/dashboard/${user.role}`} replace />;
   return <>{children}</>;

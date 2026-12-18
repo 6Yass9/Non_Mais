@@ -27,3 +27,11 @@
 .loading-orb-two { animation: orbFloatTwo 3.4s ease-in-out infinite; }
 .page-transition { min-height: 100%; }
 @media (prefers-reduced-motion: reduce) { .loading-center,.loading-progress,.loading-orb-one,.loading-orb-two { animation: none !important; opacity: 1; transform: none; } }
+
+/* RTL foundation: set the document dir to rtl once the Arabic locale is enabled. */
+html[dir='rtl'] body { direction: rtl; text-align: right; }
+html[dir='rtl'] .text-left { text-align: right; }
+html[dir='rtl'] .text-right { text-align: left; }
+html[dir='rtl'] input, html[dir='rtl'] textarea, html[dir='rtl'] select { text-align: right; }
+html[dir='rtl'] .ml-auto { margin-left: 0; margin-right: auto; }
+html[dir='rtl'] .mr-auto { margin-right: 0; margin-left: auto; }

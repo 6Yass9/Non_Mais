@@ -1,4 +1,4 @@
-# Non, Mais — V5 backend-connected development build
+# Non, Mais — Supabase-backed platform and production-hardening pass
 
 Non, Mais is an inclusive-education platform with Parent, AVS, Non, Mais Pro and Admin spaces.
 
@@ -102,11 +102,14 @@ The physical server is intentionally a later deployment step. You can develop ag
 
 Create a Supabase project for development.
 
-Then run these migrations in order:
+Run all migrations in order:
 
 ```text
 supabase/migrations/0001_non_mais_platform.sql
 supabase/migrations/0002_backend_completion.sql
+supabase/migrations/0003_trainer_accounts.sql
+supabase/migrations/0004_production_hardening.sql
+supabase/migrations/0005_trainer_attendance.sql
 ```
 
 The second migration creates:
@@ -119,7 +122,7 @@ The second migration creates:
 - notifications
 - matching settings
 - Storage buckets/policies
-- safe reservation RPC
+- transaction-safe reservation RPC
 - notification triggers
 - catalogue seed data
 
@@ -148,7 +151,7 @@ VITE_SUPABASE_ANON_KEY=...
 
 The browser uses only the anon/publishable key. Security is enforced by PostgreSQL RLS.
 
-Without these variables, the project keeps its local/demo fallback so the UI can still be explored.
+Without these variables, authentication and data-changing features are disabled. Browser localStorage is not used as an identity, permissions, booking, or learning-progress store.
 
 ## 3. Start the project
 
@@ -173,10 +176,10 @@ npm run lint
 
 After applying the migrations:
 
-1. Create a Parent account.
-2. Create an AVS account.
+1. Create a Parent account (child records are created by the signup trigger, including when email confirmation is enabled).
+2. Create an AVS account (its AVS profile starts unverified).
 3. Log in as the AVS and complete the professional profile.
-4. In Supabase, verify the AVS profile when appropriate.
+4. Verify the AVS profile from the Admin dashboard.
 5. Create/login as a Parent and create a child with needs such as `TSA / Autisme`.
 6. Open `Trouver un AVS`.
 7. Confirm the verified AVS appears in recommendations.
@@ -191,6 +194,8 @@ After applying the migrations:
 16. Reserve the same session from two accounts and verify capacity is respected.
 17. Upload a gallery image/video.
 18. Upload a training video and verify it is served from Storage.
+19. Test trainer attendance start/end on an assigned session.
+20. Test a reservation cancellation and rebooking.
 
 ## 5. Important security rules
 
@@ -215,16 +220,16 @@ For production, add Zoom OAuth/API integration through a server-side Edge Functi
 
 The core application is now backend-oriented, but these should be completed before real users:
 
-- full password reset/email verification UX
+- configure and test password reset/email verification redirects and SMTP
 - complete structured AVS availability editor
 - trusted backend/RPC matching engine
 - production Zoom API integration
 - email notification delivery
-- full Admin user/AVS verification management
-- certificate generation/storage
+- full Admin user CRUD and account lifecycle management (AVS verification is now available)
+- certificate generation/storage and trusted issuance workflow
 - production media limits and virus/content scanning strategy
 - audit logs
-- automated tests
+- automated tests and a complete dependency-backed build/type-check
 - database backup/restore procedure
 - self-hosted Supabase deployment
 - Nginx/HTTPS/domain
@@ -250,7 +255,7 @@ Each side has its own sign-in and sign-up entry point (`/login?platform=non-mais
 
 The existing long-form Non, Mais landing page has been preserved at `/non-mais`. The existing Non, Mais Pro landing/catalogue remains at `/pro`. A short loading transition is shown when navigating between destinations. Role guards protect the parent, AVS and admin dashboard routes.
 
-**Supabase is not required for this UI work.** The current build continues to use the existing demo/local data behavior until the development Supabase project is configured. The admin directory currently displays demo data, including a clearly-labelled demo trainer; it is not yet a live cross-user directory.
+The platform chooser and split public experiences remain in place. The production-oriented pass now requires Supabase for authentication and data mutations; demo-role authentication and browser-persisted user identity have been removed.
 
 
 ## V7 — Formateurs Non, Mais Pro
@@ -260,11 +265,18 @@ The existing long-form Non, Mais landing page has been preserved at `/non-mais`.
 - Les nouveaux profils sont en attente de validation.
 - L'administration peut attribuer les formations aux formateurs vérifiés depuis le catalogue.
 - Le formateur ne voit que les formations qui lui sont attribuées.
-- Sans Supabase, le mode démonstration utilise le stockage local du navigateur ; les données ne sont pas partagées entre appareils.
+- Les comptes formateurs et les affectations sont stockés dans Supabase. Les inscriptions créent un profil en attente de validation.
 
 ### Migration Supabase supplémentaire
 
-Après les migrations 0001 et 0002, exécuter `supabase/migrations/0003_trainer_accounts.sql`.
+Exécuter les migrations 0001 à 0005 dans l’ordre indiqué dans la section de configuration Supabase.
 Les inscriptions formateurs utilisent la table `trainer_profiles` et les affectations utilisent `trainer_course_assignments`.
 
 Detailed trainer permissions and workflow: `docs/TRAINER_WORKFLOW_V7.md`.
+
+
+## Current implementation notes
+
+The current code removes demo login accounts and browser-persisted user identity. Supabase Auth sessions are the only source of signed-in identity. Data mutations fail closed if Supabase is not configured. Parent/child and trainer signup metadata is handled by the database signup trigger so records are created even when email confirmation is required. Reservation cancellation, aggregate-only session availability, progress updates and trainer attendance use database RPCs.
+
+Arabic translation coverage and a complete RTL review are not yet finished; the UI is still predominantly French. Do not treat the current build as production-ready until the remaining items in `docs/PRODUCTION_READINESS.md` are completed and a dependency-backed build/test run passes.

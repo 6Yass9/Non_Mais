@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { getTrainerCourses } from '../../data/trainers';
+import { getTrainerCourses, startTrainerAttendance, finishTrainerAttendance } from '../../data/trainers';
 import { BookOpen, CalendarDays, GraduationCap, ShieldCheck, Clock3 } from 'lucide-react';
 
 type Participant = { id: string; name: string };
-type TrainerSession = { id: string; date: string; time: string; capacity: number; booked: number; participants?: Participant[] };
+type TrainerSession = { id: string; date: string; time: string; capacity: number; booked: number; participants?: Participant[]; attendance?: {id:string;started_at:string;ended_at?:string|null}|null };
 type AssignedCourse = { id: string; title: string; description?: string; platform?: string; duration?: string; theme?: string; sessions?: TrainerSession[] };
 
 export default function TrainerDashboard() {
@@ -12,6 +12,7 @@ export default function TrainerDashboard() {
   const [courses, setCourses] = useState<AssignedCourse[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [attendanceBusy, setAttendanceBusy] = useState<string|null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -23,6 +24,8 @@ export default function TrainerDashboard() {
 
   const status = user?.trainerProfile?.status || 'pending';
   const sessionCount = courses.reduce((sum, course) => sum + (course.sessions?.length || 0), 0);
+  const refresh = async () => { if(user) setCourses(await getTrainerCourses(user.id) as AssignedCourse[]); };
+  const recordAttendance = async (session:TrainerSession) => { setAttendanceBusy(session.id); setError(''); try { if(session.attendance && !session.attendance.ended_at) await finishTrainerAttendance(session.attendance.id); else await startTrainerAttendance(session.id); await refresh(); } catch(e:any) { setError(e?.message || 'Impossible d’enregistrer la présence.'); } finally { setAttendanceBusy(null); } };
   const participantCount = courses.reduce((sum, course) => sum + (course.sessions || []).reduce((n, session) => n + (session.booked || 0), 0), 0);
 
   return (
@@ -58,7 +61,7 @@ export default function TrainerDashboard() {
                   {course.sessions.map(session => (
                     <div key={session.id} className="mb-3 rounded-xl bg-brand-cream p-3">
                       <div className="flex items-center justify-between gap-3 text-sm"><span className="font-medium text-slate-600">{session.date} · {session.time}</span><span className="font-bold text-brand-navy">{session.booked}/{session.capacity}</span></div>
-                      {session.participants?.length ? <ul className="mt-2 space-y-1 text-xs text-slate-500">{session.participants.map(participant => <li key={participant.id}>{participant.name}</li>)}</ul> : <p className="mt-2 text-xs text-slate-400">Aucun participant inscrit pour le moment.</p>}
+                      <button disabled={attendanceBusy===session.id || status!=='verified'} onClick={()=>recordAttendance(session)} className="mt-3 rounded-lg bg-brand-navy px-3 py-2 text-xs font-bold text-white disabled:opacity-50">{attendanceBusy===session.id?'Enregistrement…':session.attendance&&!session.attendance.ended_at?'Terminer ma présence':'Démarrer ma présence'}</button>{session.attendance?.started_at&&<p className="mt-2 text-xs text-slate-500">Début : {new Date(session.attendance.started_at).toLocaleString('fr-FR')}{session.attendance.ended_at?` · Fin : ${new Date(session.attendance.ended_at).toLocaleString('fr-FR')}`:''}</p>}{session.participants?.length ? <ul className="mt-2 space-y-1 text-xs text-slate-500">{session.participants.map(participant => <li key={participant.id}>{participant.name}</li>)}</ul> : <p className="mt-2 text-xs text-slate-400">Aucun participant inscrit pour le moment.</p>}
                     </div>
                   ))}
                 </div> : <p className="mt-4 text-xs text-slate-400">Aucune session planifiée.</p>}

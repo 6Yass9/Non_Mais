@@ -11,7 +11,7 @@ export default function LandingPage() {
   const platformEntry = user?.role === 'admin' ? '/dashboard/admin' : user?.role === 'avs' ? '/dashboard/avs' : user?.role === 'parent' ? '/dashboard/parent' : '/login?platform=non-mais';
   const [howStep, setHowStep] = useState(0);
   const [contactOpen, setContactOpen] = useState(false);
-  const [gallery,setGallery] = useState<any[]>([]); useEffect(()=>{getGallery().then(setGallery)},[]);
+  const [gallery,setGallery] = useState<any[]>([]); useEffect(()=>{getGallery().then(setGallery).catch(()=>setGallery([]))},[]);
   const social = {
     instagram: import.meta.env.VITE_INSTAGRAM_URL || '#',
     facebook: import.meta.env.VITE_FACEBOOK_URL || '#',
